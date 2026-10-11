@@ -24,12 +24,12 @@ Sends a Telegram notification when a slot appears before the cutoff date
 - Slots on or after `CUTOFF_DATE` never notify, but show up in `REPORT.md`.
 - GitHub Actions runs the check (`.github/workflows/slot-watch.yml`) and
   commits the updated report back to the repo.
-- Scheduling: a cron-job.org job ("Trafikverket slot watcher dispatch")
-  calls the GitHub `workflow_dispatch` API with a fine-grained PAT,
-  every 5 min, 24/7 (runs fail fast while the session is dead). GitHub's own cron stayed in the workflow as
-  backup, but proved unreliable in this repo (schedule events silently
-  never fired despite kick + workflow rename) — that's why the external
-  trigger exists.
+- Scheduling: the workflow has no schedule of its own (GitHub's cron proved
+  unreliable here, and sessions are short-lived anyway). It runs on
+  `workflow_dispatch` only. The cron-job.org job ("Trafikverket slot watcher
+  dispatch", id 7783379) calls that API with a fine-grained PAT every 5 min;
+  it is currently **paused**. To resume, enable the job, refresh `TRV_COOKIE`,
+  or run `gh workflow run slot-watch.yml` for a single check.
 - The repo is **public** so Actions minutes are unlimited (private repos
   get a 2000 min/month free cap, which running every 5 min 24/7 blows
   through — GitHub bills a minimum of 1 minute per run regardless of how
